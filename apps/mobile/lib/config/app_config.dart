@@ -10,9 +10,13 @@ class AppConfig {
   );
   static const String rovaGeoJsonUrl = String.fromEnvironment('ROVA_GEOJSON_URL');
   static const String googlePlacesKey = String.fromEnvironment('GOOGLE_MAPS_API_KEY');
-  static const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+  static const String supabaseUrl = String.fromEnvironment(
+    'SUPABASE_URL',
+    defaultValue: 'https://uvsgwevcvjpcyfniemkk.supabase.co',
+  );
   static const String supabasePublishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
+    defaultValue: 'sb_publishable_N7vVZ2mZesWGic4uPSj9SQ_DkLRFU3U',
   );
   static const String apiBaseUrl = String.fromEnvironment('ROVA_API_BASE_URL');
   static const double campusCenterLng = 8.4795;

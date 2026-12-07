@@ -6,9 +6,8 @@ workflows:
     environment:
       flutter: stable
       vars:
-        SUPABASE_URL: ""
-        SUPABASE_PUBLISHABLE_KEY: ""
-        MAPBOX_ACCESS_TOKEN: ""
+        SUPABASE_URL: "https://uvsgwevcvjpcyfniemkk.supabase.co"
+        SUPABASE_PUBLISHABLE_KEY: "sb_publishable_N7vVZ2mZesWGic4uPSj9SQ_DkLRFU3U"
     scripts:
       - name: Install Flutter dependencies in mobile app
         script: |
