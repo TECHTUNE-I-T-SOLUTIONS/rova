@@ -1,0 +1,1 @@
+-- Intentionally empty: campus locations and routes must come from verified data.

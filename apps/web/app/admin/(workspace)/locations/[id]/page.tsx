@@ -1,0 +1,47 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { ArrowLeft, DoorOpen, MapPin, Save } from "lucide-react";
+import { DataUnavailable, PageHeading } from "@/components/admin-page";
+import { archiveEntranceAction, createEntranceAction, setLocationCoordinatesAction, updateLocationAction } from "@/app/admin/(workspace)/actions";
+import { requireAdminContext } from "@/lib/admin-context";
+import { readWgs84Point } from "@/lib/coordinates";
+
+export const instant = false;
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ success?: string; error?: string }> };
+export default async function LocationDetailPage({ params, searchParams }: Props) {
+  const [{ id }, messages] = await Promise.all([params, searchParams]);
+  const { supabase } = await requireAdminContext();
+  const [{ data: location, error: locationError }, { data: entrances, error: entranceError }] = await Promise.all([
+    supabase.from("locations").select("id,campus_id,category_id,name,slug,description,building_code,address_description,status,verification_status,point,opening_hours,contact_info,accessibility_info,campuses(name)").eq("id", id).maybeSingle(),
+    supabase.from("location_entrances").select("id,name,accessibility_status,verification_status,created_at").eq("location_id", id).order("created_at"),
+  ]);
+  if (!location && !locationError) notFound();
+  const { data: categories, error: categoryError } = location ? await supabase.from("location_categories").select("id,name,campus_id").eq("status", "active").order("name") : { data: [], error: null };
+  function jsonValue(value: unknown) { return value ? JSON.stringify(value, null, 2) : ""; }
+  const coordinate = readWgs84Point(location?.point);
+  const successText = messages.success === "updated" ? "Location details saved." : messages.success === "coordinates" ? "Location coordinates saved." : messages.success === "entrance_created" ? "Entrance saved as an unverified GIS record." : messages.success === "entrance_archived" ? "Entrance archived." : "";
+  return <>
+    <PageHeading eyebrow="CAMPUS DATA · LOCATION RECORD" title={location?.name ?? "Location details"} description="Edit campus information, manage entrances and maintain the location point." action={<Link className="button button-quiet" href="/admin/locations"><ArrowLeft size={14} /> Back to locations</Link>} />
+    {successText && <div className="inline-success">{successText}</div>}{messages.error && <div className="form-error">{messages.error}</div>}{(locationError || entranceError || categoryError) && <DataUnavailable message="Some location details could not be loaded. Check your campus scope and database access." />}
+    {location && <>
+      <form action={updateLocationAction} className="surface form-card"><input type="hidden" name="id" value={location.id} /><h2>Location details</h2><div className="form-grid">
+        <div className="form-field"><label htmlFor="name">Name *</label><input id="name" name="name" required minLength={2} maxLength={140} defaultValue={location.name} /></div>
+        <div className="form-field"><label htmlFor="slug">Slug *</label><input id="slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" maxLength={140} defaultValue={location.slug} /><span className="field-hint">Unique within this campus.</span></div>
+        <div className="form-field"><label htmlFor="detail_category">Category</label><select id="detail_category" name="category_id" defaultValue={location.category_id ?? ""}><option value="">No category</option>{categories?.filter((category) => category.campus_id === null || category.campus_id === location.campus_id).map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}</select></div>
+        <div className="form-field"><label htmlFor="detail_status">Record status</label><select id="detail_status" name="status" defaultValue={location.status}><option value="active">Active</option><option value="archived">Archived</option></select><span className="field-hint">Archived locations disappear from public search.</span></div>
+        <div className="form-field"><label htmlFor="building_code">Building code</label><input id="building_code" name="building_code" maxLength={40} defaultValue={location.building_code ?? ""} /></div>
+        <div className="form-field"><label htmlFor="address_description">Address description</label><input id="address_description" name="address_description" maxLength={300} defaultValue={location.address_description ?? ""} /></div>
+        <div className="form-field full"><label htmlFor="description">Description</label><textarea id="description" name="description" maxLength={3000} defaultValue={location.description ?? ""} /></div>
+        <div className="form-field"><label htmlFor="opening_hours">Opening hours · JSON object</label><textarea id="opening_hours" name="opening_hours" className="code-field" placeholder={'{"monday":"08:00-17:00"}'} defaultValue={jsonValue(location.opening_hours)} /></div>
+        <div className="form-field"><label htmlFor="contact_info">Contact · JSON object</label><textarea id="contact_info" name="contact_info" className="code-field" placeholder={'{"phone":"","email":""}'} defaultValue={jsonValue(location.contact_info)} /></div>
+        <div className="form-field full"><label htmlFor="accessibility_info">Accessibility details · JSON object</label><textarea id="accessibility_info" name="accessibility_info" className="code-field" placeholder={'{"wheelchair_access":"unknown","notes":""}'} defaultValue={jsonValue(location.accessibility_info)} /></div>
+      </div><div className="form-actions"><button className="button button-primary" type="submit"><Save size={14} /> Save details</button></div></form>
+      <section className="surface form-card detail-section"><div className="section-title"><div><h2>Location point</h2><p>{coordinate ? "A WGS 84 point is saved." : location.point ? "A point is stored, but its coordinate values could not be read." : "No point is saved. This location cannot be verified yet."}</p></div><span className={`status-pill ${coordinate ? "verified" : "pending"}`}>{coordinate ? "Coordinates saved" : location.point ? "Read unavailable" : "Coordinates needed"}</span></div><form action={setLocationCoordinatesAction} className="coordinate-form detail-coordinate-form"><input type="hidden" name="id" value={location.id} /><input type="hidden" name="return_to" value="location" /><label><span>Longitude · WGS 84</span><input name="longitude" type="number" min="-180" max="180" step="any" required placeholder="e.g. 4.48" defaultValue={coordinate?.longitude ?? ""} /></label><label><span>Latitude · WGS 84</span><input name="latitude" type="number" min="-90" max="90" step="any" required placeholder="e.g. 8.48" defaultValue={coordinate?.latitude ?? ""} /></label><button className="table-action primary"><Save size={12} /> Save point</button></form><p className="field-hint" style={{ marginTop: 9 }}>When a campus boundary is stored, Supabase rejects points outside it.</p></section>
+      <section className="surface form-card detail-section"><div className="section-title"><div><h2><DoorOpen size={15} style={{ verticalAlign: "middle", marginRight: 6 }} />Entrances</h2><p>Entrance points are separate unverified geometries and require their own coordinates.</p></div><span className="status-pill">{entrances?.filter((entrance) => entrance.verification_status !== "archived").length ?? 0} active</span></div>
+        {entrances?.length ? <div className="entrance-list">{entrances.map((entrance) => <div className="entrance-row" key={entrance.id}><span className="activity-icon"><MapPin size={14} /></span><span className="activity-copy"><strong>{entrance.name || "Unnamed entrance"}</strong><small>{entrance.accessibility_status} · {entrance.verification_status}</small></span>{entrance.verification_status !== "archived" && <form action={archiveEntranceAction}><input type="hidden" name="id" value={entrance.id} /><input type="hidden" name="location_id" value={location.id} /><button className="table-action">Archive</button></form>}</div>)}</div> : <p className="field-hint" style={{ marginTop: 16 }}>No entrance points recorded.</p>}
+        <form action={createEntranceAction} className="entrance-form"><input type="hidden" name="location_id" value={location.id} /><div className="form-grid"><div className="form-field"><label htmlFor="entrance_name">Entrance name</label><input id="entrance_name" name="name" maxLength={100} placeholder="Main entrance" /></div><div className="form-field"><label htmlFor="entrance_access">Accessibility status</label><select id="entrance_access" name="accessibility_status" defaultValue="unknown"><option value="unknown">Unknown</option><option value="accessible">Accessible</option><option value="restricted">Restricted</option><option value="inaccessible">Inaccessible</option></select></div><div className="form-field"><label htmlFor="entrance_lon">Longitude</label><input id="entrance_lon" name="longitude" type="number" min="-180" max="180" step="any" required /></div><div className="form-field"><label htmlFor="entrance_lat">Latitude</label><input id="entrance_lat" name="latitude" type="number" min="-90" max="90" step="any" required /></div></div><div className="form-actions"><button className="button button-quiet"><DoorOpen size={14} /> Add entrance</button></div></form>
+      </section>
+    </>}
+  </>;
+}

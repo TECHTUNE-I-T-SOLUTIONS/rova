@@ -1,0 +1,22 @@
+workflows:
+  android-workflow:
+    name: ROVA Monorepo Android Workflow
+    max_build_duration: 60
+    instance_type: mac_mini_m1
+    environment:
+      flutter: stable
+      vars:
+        SUPABASE_URL: ""
+        SUPABASE_PUBLISHABLE_KEY: ""
+        MAPBOX_ACCESS_TOKEN: ""
+    scripts:
+      - name: Install Flutter dependencies in mobile app
+        script: |
+          cd apps/mobile
+          flutter pub get
+      - name: Build Android Debug APK
+        script: |
+          cd apps/mobile
+          flutter build apk --debug
+    artifacts:
+      - apps/mobile/build/app/outputs/flutter-apk/*.apk

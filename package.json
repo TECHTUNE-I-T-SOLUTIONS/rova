@@ -1,0 +1,21 @@
+{
+  "name": "rova",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/web",
+    "packages/gis"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @rova/web",
+    "start": "npm run start --workspace @rova/web",
+    "build": "npm run build --workspace @rova/web",
+    "lint": "npm run lint --workspace @rova/web",
+    "typecheck": "npm run typecheck --workspace @rova/web",
+    "test": "npm run test --workspace @rova/gis",
+    "supabase": "supabase --workdir infrastructure"
+  },
+  "devDependencies": {
+    "supabase": "^3.2.0"
+  }
+}
