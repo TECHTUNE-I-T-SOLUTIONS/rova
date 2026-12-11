@@ -16,10 +16,24 @@ workflows:
         script: |
           cd apps/mobile
           dart run flutter_launcher_icons
-      - name: Build Android Debug APK
+      - name: Install Shorebird
         script: |
           cd apps/mobile
-          flutter build apk --debug \
+          if [ -z "${SHOREBIRD_TOKEN:-}" ]; then
+            echo "::error::SHOREBIRD_TOKEN is missing - add it to the rova env group"
+            exit 1
+          fi
+          if ! command -v shorebird >/dev/null 2>&1; then
+            curl -fsSL https://shorebird.dev/install.sh | bash
+          fi
+          export PATH="$HOME/.shorebird/bin:$PATH"
+          echo 'export PATH="$HOME/.shorebird/bin:$PATH"' >> "$CM_ENV"
+          shorebird --version
+
+      - name: Build Android Debug APK with Shorebird
+        script: |
+          cd apps/mobile
+          shorebird release android --artifact apk --flutter-version=3.41.5 \
             --dart-define=SUPABASE_URL="$SUPABASE_URL" \
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --dart-define=MAPBOX_ACCESS_TOKEN="$MAPBOX_ACCESS_TOKEN" \
