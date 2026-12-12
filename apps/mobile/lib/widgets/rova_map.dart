@@ -31,6 +31,13 @@ class RovaMap extends StatefulWidget {
   State<RovaMap> createState() => _RovaMapState();
 }
 
+
+bool _withinCampus(RovaPlace place) {
+  if (place.lng == null || place.lat == null) return true;
+  return place.lng! > 8.3 && place.lng! < 8.7 &&
+      place.lat! > 8.2 && place.lat! < 8.9;
+}
+
 class _RovaMapState extends State<RovaMap> {
   MapboxMap? _map;
   CircleAnnotationManager? _manager;
@@ -89,9 +96,9 @@ class _RovaMapState extends State<RovaMap> {
     await map.location.updateSettings(
       LocationComponentSettings(
         enabled: widget.showUserLocation,
-        pulsingEnabled: true,
-        showAccuracyRing: true,
-        puckBearingEnabled: true,
+        pulsingEnabled: false,
+        showAccuracyRing: false,
+        puckBearingEnabled: false,
       ),
     );
     if (widget.showUserLocation &&
@@ -115,6 +122,7 @@ class _RovaMapState extends State<RovaMap> {
     await manager.deleteAll();
     final options = widget.places
         .where((place) => place.lng != null && place.lat != null)
+        .where((place) => _withinCampus(place))
         .map(
           (place) => CircleAnnotationOptions(
             geometry: Point(

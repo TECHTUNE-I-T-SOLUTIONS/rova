@@ -4,7 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'config/app_config.dart';
 import 'data/rova_repository.dart';
-import 'screens/shell_screen.dart';
+import 'screens/splash_screen.dart';
 import 'state/rova_controller.dart';
 import 'state/rova_scope.dart';
 import 'theme/rova_theme.dart';
@@ -35,22 +35,9 @@ class RovaApp extends StatelessWidget {
       title: 'ROVA',
       debugShowCheckedModeBanner: false,
       theme: RovaTheme.light,
-      home: const _LoadingGate(),
+      themeMode: RovaScope.of(context).themeMode,
+      home: const SplashScreen(),
     );
   }
 }
 
-class _LoadingGate extends StatelessWidget {
-  const _LoadingGate();
-
-  @override
-  Widget build(BuildContext context) {
-    final controller = RovaScope.of(context);
-    if (controller.loading) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
-      );
-    }
-    return const ShellScreen();
-  }
-}

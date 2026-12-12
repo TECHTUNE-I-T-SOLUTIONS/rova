@@ -83,6 +83,7 @@ class RovaPlace {
     this.accessibilityInfo,
     this.openingHours,
     this.contactInfo,
+    this.imageUrl,
     this.verified = false,
   });
 
@@ -102,6 +103,7 @@ class RovaPlace {
   final Map<String, dynamic>? accessibilityInfo;
   final Map<String, dynamic>? openingHours;
   final Map<String, dynamic>? contactInfo;
+  final String? imageUrl;
   final bool verified;
 
   ColorValue get color => colorFromHex(markerColor);
@@ -142,6 +144,7 @@ class RovaPlace {
       contactInfo: json['contact_info'] is Map<String, dynamic>
           ? json['contact_info'] as Map<String, dynamic>
           : null,
+      imageUrl: json['image_url'] as String?,
       verified: (json['verification_status'] ?? '') == 'verified',
     );
   }

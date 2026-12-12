@@ -99,9 +99,9 @@ class _SearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      elevation: 4,
+      elevation: 0,
       shadowColor: RovaColors.shadow,
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(999),
       child: TextField(
         controller: controller,
         onChanged: onChanged,

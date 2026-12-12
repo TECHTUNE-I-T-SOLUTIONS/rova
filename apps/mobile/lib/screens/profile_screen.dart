@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
+import 'auth_screen.dart';
 import '../config/app_config.dart';
 import '../state/rova_controller.dart';
-import '../theme/rova_theme.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key, required this.controller});
@@ -14,11 +14,7 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  final _email = TextEditingController();
-  final _password = TextEditingController();
   final _name = TextEditingController();
-  bool _busy = false;
-  String? _message;
 
   RovaController get c => widget.controller;
 
@@ -30,8 +26,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   void dispose() {
-    _email.dispose();
-    _password.dispose();
     _name.dispose();
     super.dispose();
   }
@@ -47,37 +41,25 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.all(16),
             children: [
               if (c.user == null) ...[
-                Text('Sign in for favorites, reviews, and reports.', style: Theme.of(context).textTheme.titleMedium),
-                const SizedBox(height: 12),
-                TextField(controller: _email, decoration: const InputDecoration(labelText: 'Email')),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _password,
-                  obscureText: true,
-                  decoration: const InputDecoration(labelText: 'Password'),
+                Text(
+                  'Sign in for favorites, reviews, and reports.',
+                  style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 12),
-                Row(
-                  children: [
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _busy ? null : _signIn,
-                        child: const Text('Sign in'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _busy ? null : _signUp,
-                        child: const Text('Create account'),
-                      ),
-                    ),
-                  ],
+                Text(
+                  'Open the sign-in screen to create an account or recover your password.',
+                  style: Theme.of(context).textTheme.bodySmall,
                 ),
-                if (_message != null) ...[
-                  const SizedBox(height: 12),
-                  Text(_message!, style: const TextStyle(color: RovaColors.coral)),
-                ],
+                const SizedBox(height: 16),
+                FilledButton.icon(
+                  onPressed: () async {
+                    await Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const AuthScreen()),
+                    );
+                  },
+                  icon: const Icon(Icons.login_rounded),
+                  label: const Text('Go to sign in'),
+                ),
               ] else ...[
                 ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -91,7 +73,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 const SizedBox(height: 12),
                 FilledButton(
-                  onPressed: _busy ? null : _saveProfile,
+                  onPressed: _saveProfile,
                   child: const Text('Save profile'),
                 ),
                 const SizedBox(height: 8),
@@ -112,6 +94,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onChanged: c.setAccessibilityMode,
                 title: const Text('Accessibility-focused places'),
               ),
+              SwitchListTile(
+                value: c.themeMode == ThemeMode.dark,
+                onChanged: (value) {
+                  c.setThemeMode(value == true ? ThemeMode.dark : ThemeMode.light);
+                },
+                title: const Text('Dark mode'),
+              ),
               const SizedBox(height: 8),
               Text(
                 'Favorites: ${c.favoriteIds.length}',
@@ -129,42 +118,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Future<void> _signIn() async {
-    setState(() {
-      _busy = true;
-      _message = null;
-    });
-    try {
-      await c.signIn(_email.text.trim(), _password.text);
-    } catch (e) {
-      setState(() => _message = e.toString());
-    } finally {
-      setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _signUp() async {
-    setState(() {
-      _busy = true;
-      _message = null;
-    });
-    try {
-      await c.signUp(_email.text.trim(), _password.text, _name.text.trim());
-      setState(() => _message = 'Account created. Check your email if confirmation is required.');
-    } catch (e) {
-      setState(() => _message = e.toString());
-    } finally {
-      setState(() => _busy = false);
-    }
-  }
-
   Future<void> _saveProfile() async {
-    setState(() => _busy = true);
     await c.updateProfile(fullName: _name.text.trim());
-    setState(() {
-      _busy = false;
-      _message = 'Profile saved.';
-    });
   }
 }
 

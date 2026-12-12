@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -15,6 +16,7 @@ class RovaController extends ChangeNotifier {
   SharedPreferences? _prefs;
 
   bool loading = true;
+  ThemeMode themeMode = ThemeMode.light;
   String? error;
   String? campusId;
   Campus? campus;
@@ -305,6 +307,11 @@ class RovaController extends ChangeNotifier {
       role: user.role,
       status: user.status,
     );
+    notifyListeners();
+  }
+
+  void setThemeMode(ThemeMode mode) {
+    themeMode = mode;
     notifyListeners();
   }
 

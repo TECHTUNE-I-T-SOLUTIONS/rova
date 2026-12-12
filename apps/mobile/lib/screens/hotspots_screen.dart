@@ -63,7 +63,7 @@ class _HotspotsScreenState extends State<HotspotsScreen> {
                     : ListView.separated(
                         padding: const EdgeInsets.all(16),
                         itemCount: hotspots.length + (c.sponsorships.isNotEmpty ? 1 : 0),
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (context, index) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           if (c.sponsorships.isNotEmpty && index == 0) {
                             return _SponsoredCard(
@@ -149,6 +149,18 @@ class _HotspotCardState extends State<_HotspotCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (widget.place.imageUrl != null) ...[
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Image.network(
+                  widget.place.imageUrl!,
+                  height: 110,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(height: 8),
+            ],
             Row(
               children: [
                 Expanded(
