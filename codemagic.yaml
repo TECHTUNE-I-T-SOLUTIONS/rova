@@ -12,6 +12,7 @@ workflows:
       - name: Install Flutter dependencies in mobile app
         script: |
           cd apps/mobile
+          flutter config --enable-swift-package-manager
           flutter pub get
       - name: Generate app icons
         script: |
